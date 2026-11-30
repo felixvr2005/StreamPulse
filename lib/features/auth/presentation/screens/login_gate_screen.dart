@@ -27,6 +27,7 @@ class _LoginGateScreenState extends ConsumerState<LoginGateScreen> {
   }
 
   void _handleSubmit() {
+    FocusScope.of(context).unfocus();
     final notifier = ref.read(authGateProvider.notifier);
     final success = notifier.submitPassword(_passwordController.text);
     if (!success) {
@@ -127,7 +128,6 @@ class _LoginGateScreenState extends ConsumerState<LoginGateScreen> {
                       focusNode: _focusNode,
                       enabled: !isLocked,
                       obscureText: _obscurePassword,
-                      autofocus: true,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _handleSubmit(),
                       style: const TextStyle(
