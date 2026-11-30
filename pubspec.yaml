@@ -1,0 +1,65 @@
+name: iptv_stream_app
+description: "A professional local video streaming and IPTV app built with Clean Architecture, Riverpod, and Isar."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State Management & DI
+  flutter_riverpod: ^3.5.0
+
+  # Networking
+  dio: ^5.11.1
+
+  # Video Streaming & Media
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+  media_kit_libs_video: ^1.0.7
+
+  # Local Persistence
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.6
+  path: ^1.9.0
+
+  # UI & Image Caching
+  cached_network_image: ^4.0.7
+  flutter_cache_manager: ^3.4.1
+
+  # Code Generation Annotations
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+  xml: ^7.1.0
+  archive: ^4.7.1
+  webview_flutter: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
+  url_launcher: ^6.3.3
+  encrypt: ^5.0.3
+  crypto: ^3.0.8
+  pointycastle: ^3.9.1
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+  # Code Generation
+  build_runner: ^2.4.13
+  freezed: ^2.5.2
+  json_serializable: ^6.8.0
+  isar_generator: ^3.1.0+1
+  mocktail: ^1.0.5
+  path_provider_platform_interface: ^2.1.2
+  plugin_platform_interface: ^2.1.8
+  webview_flutter_platform_interface: ^2.15.1
+
+flutter:
+  uses-material-design: true
