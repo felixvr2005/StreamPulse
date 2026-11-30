@@ -41,9 +41,11 @@ final currentEpgSourceProvider =
   CurrentEpgSourceNotifier.new,
 );
 
-/// Descarga y parsea la lista completa de programas EPG
+/// Descarga y parsea la lista de programas EPG (en Web se omite el XMLTV masivo de 5.5MB para evitar congelar el hilo JS único)
 final epgProgrammesProvider =
     FutureProvider.autoDispose<List<EpgProgrammeEntity>>((ref) async {
+  if (kIsWeb) return const [];
+
   final repository = ref.watch(epgRepositoryProvider);
   final source = ref.watch(currentEpgSourceProvider);
 
