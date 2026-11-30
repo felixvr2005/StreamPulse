@@ -191,7 +191,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final categories = groupedMap.keys.toList();
 
     return Focus(
-      autofocus: true,
+      autofocus: false,
       onKeyEvent: (node, event) {
         if (event is KeyDownEvent) {
           final isCmdOrCtrl = HardwareKeyboard.instance.isMetaPressed ||

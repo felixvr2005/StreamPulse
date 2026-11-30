@@ -111,8 +111,10 @@ class IptvStreamApp extends ConsumerWidget {
     final themeConfig = ref.watch(themeConfigProvider);
     final locState = ref.watch(communityLocalizationNotifierProvider);
     final authState = ref.watch(authGateProvider);
-    // Arranque autónomo de la IA Local y Watchdog ML desde el inicio de la app
-    ref.watch(streamPulseAiControllerProvider.select((s) => s.isInitialized));
+    if (authState.isAuthenticated) {
+      // Arranque autónomo de la IA Local solo tras autenticar para no frenar el login
+      ref.watch(streamPulseAiControllerProvider.select((s) => s.isInitialized));
+    }
 
     return MaterialApp(
       title: 'StreamPulse IPTV & VOD',

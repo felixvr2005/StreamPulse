@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
@@ -66,19 +67,43 @@ final epgByChannelMapProvider =
       .whenData((programmes) => repository.groupByChannel(programmes));
 });
 
-/// Cruza los canales M3U con los datos de EPG para inyectar "Ahora mismo" y "A continuación"
+List<ChannelEntity> _matchAllChannelsInIsolate(_EpgMatchArgs args) {
+  const matcher = EpgSmartMatcherService();
+  return matcher.matchAllChannels(
+    channels: args.channels,
+    epgByChannelId: args.epgMap,
+    currentTime: args.currentTime,
+  );
+}
+
+class _EpgMatchArgs {
+  final List<ChannelEntity> channels;
+  final Map<String, List<EpgProgrammeEntity>> epgMap;
+  final DateTime currentTime;
+
+  const _EpgMatchArgs({
+    required this.channels,
+    required this.epgMap,
+    required this.currentTime,
+  });
+}
+
+/// Cruza los canales M3U con los datos de EPG en segundo plano (Isolate) para evitar congelar la UI
 final enrichedChannelsProvider =
     FutureProvider.autoDispose<List<ChannelEntity>>((ref) async {
   final channels = await ref.watch(iptvChannelsProvider.future);
   final epgMapAsync = ref.watch(epgByChannelMapProvider);
 
   final epgMap = epgMapAsync.asData?.value ?? {};
-  const matcher = EpgSmartMatcherService();
+  if (epgMap.isEmpty) return channels;
 
-  return matcher.matchAllChannels(
-    channels: channels,
-    epgByChannelId: epgMap,
-    currentTime: DateTime.now(),
+  return compute(
+    _matchAllChannelsInIsolate,
+    _EpgMatchArgs(
+      channels: channels,
+      epgMap: epgMap,
+      currentTime: DateTime.now(),
+    ),
   );
 });
 
