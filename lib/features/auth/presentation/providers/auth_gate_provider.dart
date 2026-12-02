@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/auth_lockout_storage.dart';
 import '../../domain/services/app_auth_service.dart';
 
 @immutable
@@ -56,7 +57,18 @@ class AuthGateNotifier extends Notifier<AuthGateState> {
     ref.onDispose(() {
       _cooldownTimer?.cancel();
     });
-    return const AuthGateState();
+    final saved = AuthLockoutStorage.load();
+    final isStillLocked =
+        saved.lockedUntil != null && DateTime.now().isBefore(saved.lockedUntil!);
+    if (isStillLocked) {
+      Future.microtask(_startLockoutTicker);
+      return AuthGateState(
+        failedAttempts: saved.failedAttempts,
+        lockedUntil: saved.lockedUntil,
+        errorKey: 'auth.locked',
+      );
+    }
+    return AuthGateState(failedAttempts: saved.failedAttempts);
   }
 
   bool submitPassword(String input) {
@@ -67,6 +79,7 @@ class AuthGateNotifier extends Notifier<AuthGateState> {
 
     if (_authService.verifyPassword(input)) {
       _cooldownTimer?.cancel();
+      AuthLockoutStorage.clear();
       state = const AuthGateState(isAuthenticated: true);
       return true;
     }
@@ -77,6 +90,7 @@ class AuthGateNotifier extends Notifier<AuthGateState> {
 
     if (lockoutDuration > Duration.zero) {
       final until = DateTime.now().add(lockoutDuration);
+      AuthLockoutStorage.save(nextFailures, until);
       state = state.copyWith(
         failedAttempts: nextFailures,
         lockedUntil: until,
@@ -84,6 +98,7 @@ class AuthGateNotifier extends Notifier<AuthGateState> {
       );
       _startLockoutTicker();
     } else {
+      AuthLockoutStorage.save(nextFailures, null);
       state = state.copyWith(
         failedAttempts: nextFailures,
         clearLock: true,
@@ -98,7 +113,12 @@ class AuthGateNotifier extends Notifier<AuthGateState> {
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!state.isLocked) {
         timer.cancel();
-        state = state.copyWith(clearLock: true, clearError: true);
+        AuthLockoutStorage.clear();
+        state = state.copyWith(
+          failedAttempts: 0,
+          clearLock: true,
+          clearError: true,
+        );
       } else {
         // Trigger UI countdown refresh
         state = state.copyWith();

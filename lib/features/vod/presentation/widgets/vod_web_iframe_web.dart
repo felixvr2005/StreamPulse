@@ -2,6 +2,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
+import '../../../../core/network/url_security_validator.dart';
 import '../../data/services/ad_shield_engine.dart';
 import '../helpers/vod_server_resolver_helper.dart';
 
@@ -53,9 +54,7 @@ class _VodWebIframeWidgetState extends State<VodWebIframeWidget> {
   }
 
   void _applySafeUrl(web.HTMLIFrameElement iframe, String url) {
-    final uri = Uri.tryParse(url);
-    final isAllowed = uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
+    final isAllowed = UrlSecurityValidator.isSafeExternalUrl(url) &&
         !AdShieldEngine().isBlockedDomain(url) &&
         !VodServerResolverHelper.isKnownAd(url);
 
